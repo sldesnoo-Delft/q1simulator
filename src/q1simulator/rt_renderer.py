@@ -106,7 +106,6 @@ class FeedbackComConfig:
 def _phase2float(phase_uint32):
     # phase in rotations, i.e. unit = 2 pi rad
     phase = phase_uint32/1e9
-    # print(f'Phase {phase:9.6f} rotations ({phase*360:8.3f} deg)')
     return phase
 
 
@@ -132,6 +131,7 @@ def check_conditional(clear_latched_settings=False):
         def func_wrapper(self, *args, **kwargs):
             if self.condition_enabled:
                 self._process_events()
+                logger.debug(f"Check condition {func.__name__}: {not self.skip_rt} ({self.name}: {self.time})")
                 if self.skip_rt:
                     if clear_latched_settings:
                         self._clear_latched_settings()
@@ -185,7 +185,7 @@ class Renderer:
         self.nco_phase_offset = 0.0
         self.relative_phase = 0.0
         self.delta_phase = 0.0
-        # combined q1asm and qcodes. 
+        # combined q1asm and qcodes.
         self.awg_offs = self.qcodes_settings.awg_offs.copy()
         self.awg_gain = self.qcodes_settings.awg_gain.copy()
         self.wave_start = 0
@@ -489,7 +489,7 @@ class Renderer:
 
     # def fb_com_extra(self, valid, data, wait_after):
     #     ... # Not implemented
- 
+
     def fb_event_pop(self) -> FeedbackQueueEntry | None:
         self._trace("fb_event_pop")
         self._process_events()
@@ -659,6 +659,7 @@ class Renderer:
 
     def _process_events(self):
         while event := self._event_distributor.get_event(self.name, self.time):
+            logger.debug(f"Event: {event}  ({self.name}: {self.time})")
             if isinstance(event, FeedbackEvent):
                 self._process_feedback_event(event)
             elif isinstance(event, TriggerEvent):
@@ -697,6 +698,7 @@ class Renderer:
             # forced condition value is 1 bit
             state = self.forced_condition_value == 1
             match = state if op in [0, 2, 4] else not state
+            logger.debug(f"Forced condition: {match} ({self.name}: {self.time})")
             self._trace(f'Cond {match} {state}')
             self.skip_rt = not match
             return
@@ -717,13 +719,14 @@ class Renderer:
             match = (bits_set % 2) == 0
         else:
             raise Exception(f'Unknown operator {op}')
-        logger.debug(f'latches:     {self.latch_regs}')
-        logger.debug(f'thresholded: {self.thresholded_triggers}')
-        logger.debug(f'mask:        {self.condition_mask}')
-        logger.debug(f'state:       {state}')
-        logger.debug(f'cond:        {match}')
+        # logger.debug(f'latches:     {self.latch_regs}')
+        # logger.debug(f'thresholded: {self.thresholded_triggers}')
+        # logger.debug(f'mask:        {self.condition_mask}')
+        # logger.debug(f'state:       {state}')
+        # logger.debug(f'cond:        {match}')
         self._trace(f'Cond {match} {state}')
         self.skip_rt = not match
+        logger.debug(f"Evaluate condition: {match} ({self.name}: {self.time})")
 
     def _get_acq_data(self, acq_index, default):
         mock_data_iter = self.mock_data.get(acq_index, None)
