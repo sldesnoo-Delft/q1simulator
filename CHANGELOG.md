@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to Q1Simulator will be documented in this file.
 
+## \[1.4.2] - 2026-12-02
+
+- Update for qblox-instruments v1.4.2
+
 ## \[1.4.1] - 2026-11-09
 
 - Fix Q1Plotter module types QCM-RF and QRM-RF.
