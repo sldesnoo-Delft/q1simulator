@@ -1,4 +1,4 @@
-__version__ = "1.4.1"
+__version__ = "1.4.2"
 
 from .q1simulator import Q1Simulator
 from .cluster import Cluster, ClusterModule
